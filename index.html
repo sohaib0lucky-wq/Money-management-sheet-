@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Trading Manager</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #0f172a;
+      color: white;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+    }
+    .win { background: green; }
+    .loss { background: red; }
+  </style>
+</head>
+<body>
+
+<h1>Trading Manager</h1>
+
+<p>Capital: <input type="number" id="capital" value="50"></p>
+<p>Base Trade: <input type="number" id="base" value="1"></p>
+<p>Payout (0.8 = 80%): <input type="number" id="payout" value="0.8"></p>
+<p>Daily Target: <input type="number" id="target" value="5"></p>
+
+<h2 id="balance">Balance: 50</h2>
+<h2 id="next">Next Trade: 1</h2>
+<h2 id="profit">Profit: 0</h2>
+<h2 id="remain">Remaining: 5</h2>
+
+<button class="win" onclick="win()">WIN</button>
+<button class="loss" onclick="loss()">LOSS</button>
+<button onclick="resetAll()">RESET</button>
+
+<script>
+let balance = 50;
+let start = 50;
+let base = 1;
+let payout = 0.8;
+let trade = 1;
+let target = 5;
+
+function load() {
+  balance = parseFloat(document.getElementById("capital").value);
+  start = balance;
+  base = parseFloat(document.getElementById("base").value);
+  payout = parseFloat(document.getElementById("payout").value);
+  target = parseFloat(document.getElementById("target").value);
+  trade = base;
+  update();
+}
+
+function update() {
+  let profit = balance - start;
+  let remain = target - profit;
+
+  document.getElementById("balance").innerText = "Balance: " + balance.toFixed(2);
+  document.getElementById("next").innerText = "Next Trade: " + trade.toFixed(2);
+  document.getElementById("profit").innerText = "Profit: " + profit.toFixed(2);
+  document.getElementById("remain").innerText = "Remaining: " + Math.max(0, remain).toFixed(2);
+}
+
+function win() {
+  balance += trade * payout;
+  trade = base;
+  update();
+}
+
+function loss() {
+  balance -= trade;
+  trade = (trade / payout) * 1.05;
+  update();
+}
+
+function resetAll() {
+  load();
+}
+
+document.querySelectorAll("input").forEach(i => {
+  i.addEventListener("change", load);
+});
+
+load();
+</script>
+
+</body>
+</html>
